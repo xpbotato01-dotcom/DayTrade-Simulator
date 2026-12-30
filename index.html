@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day Trade Simulator</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <section id="tela-inicial" class="tela-inicial">
+        <div class="inicial-card">
+            <span class="inicial-badge">TERMINAL SIMULADO</span>
+            <h1>Day Trade Simulator</h1>
+            <p class="inicial-desc">
+                Compre barato, venda caro, leia as notícias do dia e suba do #101 até o <strong>#1 (R$ 10.000,00)</strong>.
+            </p>
+            <p id="inicial-save-info" class="inicial-save-info">Save novo: tutorial guiado incluído.</p>
+            <button id="btn-jogar" class="btn-jogar" type="button">Jogar</button>
+        </div>
+    </section>
+
+    <main id="tela-jogo" class="jogo" hidden>
+        <header id="topo-jogo" class="topo">
+            <h1>Day Trade Simulator</h1>
+            <div class="status-box">
+                <p class="saldo-pill">Saldo: R$ <span id="saldo">100.00</span></p>
+                <p>Ações: <span id="acoes">0</span></p>
+                <p>Dívida: R$ <span id="divida">0.00</span></p>
+                <p>Patrimônio: R$ <span id="patrimonio">100.00</span></p>
+            </div>
+        </header>
+
+        <section id="feed-noticia" class="feed-noticia">
+            <span id="noticia-tag" class="noticia-tag neutra">[— | Sem sinal | ~0d]</span>
+            <p id="noticia-texto" class="noticia-texto">Nenhuma notícia ativa no momento. Clique em Simular Tick para ler o pregão.</p>
+            <span id="noticia-restante" class="noticia-restante">0/0 ticks</span>
+        </section>
+
+        <section id="aviso-saldo" class="aviso-saldo" role="alert" hidden>
+            Você não tem dinheiro suficiente para rodar o tick.
+        </section>
+
+        <section id="grafico-wrap" class="grafico-wrap">
+            <canvas id="grafico"></canvas>
+            <div id="badge-compra" class="badge-compra" hidden>Compra: R$ 0.00</div>
+            <div id="badge-aposta" class="badge-aposta" hidden>Aposta: -</div>
+        </section>
+
+        <section id="painel-lucro" class="painel-lucro" hidden>
+            <p>Lucro bruto: <span id="lucro-bruto">R$ 0.00</span></p>
+            <p>Custo turnos (<span id="turnos-segurados">0</span>x): <span id="custo-turnos" class="baixa">-R$ 0.00</span></p>
+            <p>Lucro líquido est.: <span id="lucro-liquido">R$ 0.00</span></p>
+        </section>
+
+        <section class="painel">
+            <p>Preço: R$ <span id="preco">10.00</span></p>
+            <p>Variação: <span id="variacao" class="alta">+0.00%</span></p>
+            <p>Taxa/turno: <span id="taxa-turno" class="baixa">-R$ 0.10</span></p>
+            <p>Máx: R$ <span id="maxima">10.00</span> | Mín: R$ <span id="minima">10.00</span></p>
+        </section>
+
+        <section id="barra-modos" class="barra-modos">
+            <div class="modos-grupo">
+                <button id="modo-trade" class="modo-btn ativo" type="button">Trade</button>
+                <button id="modo-aposta" class="modo-btn" type="button">Aposta (5 ticks)</button>
+            </div>
+
+            <div class="acoes-topo-dir">
+                <button
+                    id="toggle-rank"
+                    class="btn-secundario"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="modal-rank"
+                >
+                    Rank
+                </button>
+
+                <div class="emprestimo-wrap">
+                    <button
+                        id="toggle-emprestimo"
+                        class="btn-secundario"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="menu-emprestimo"
+                    >
+                        Empréstimo
+                    </button>
+
+                    <div id="menu-emprestimo" class="menu-emprestimo" hidden>
+                        <button type="button" class="emp-btn" data-valor="1000">+ R$ 1.000 (10% juros)</button>
+                        <button type="button" class="emp-btn" data-valor="10000">+ R$ 10.000 (10% juros)</button>
+                        <button type="button" class="emp-btn" data-valor="100000">+ R$ 100.000 (10% juros)</button>
+                        <button id="quitar-divida" type="button" class="btn-quitar">Quitar Dívida</button>
+                        <p id="status-emprestimo" class="status-emprestimo">Sem empréstimo ativo.</p>
+                    </div>
+                </div>
+
+                <button id="reiniciar" class="btn-reiniciar" type="button">Reiniciar</button>
+            </div>
+        </section>
+
+        <section id="area-trade" class="controles">
+            <button id="comprar" type="button" hidden>Comprar</button>
+            <button id="vender" type="button" hidden>Vender</button>
+            <button id="tick-trade" class="btn-tick" type="button">Simular Tick</button>
+        </section>
+
+        <section id="area-aposta" class="controles area-aposta" hidden>
+            <label class="campo-aposta">
+                Valor (R$)
+                <input id="valor-aposta" type="number" min="1" step="1" value="50">
+            </label>
+            <button id="apostar-acima" type="button">Chutar Acima</button>
+            <button id="apostar-abaixo" type="button">Chutar Abaixo</button>
+            <button id="tick-aposta" class="btn-tick" type="button">Simular Tick</button>
+        </section>
+    </main>
+
+    <div id="modal-rank" class="modal-rank" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-rank">
+        <div class="modal-rank-box">
+            <header class="modal-rank-topo">
+                <div>
+                    <h2 id="titulo-rank">Ranking Global (Top 100)</h2>
+                    <p id="rank-resumo" class="rank-resumo">Sua posição: #101</p>
+                </div>
+                <button id="fechar-rank" class="btn-fechar-rank" type="button">Fechar</button>
+            </header>
+            <div class="rank-lista-wrap">
+                <ol id="lista-rank" class="lista-rank"></ol>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-fim" class="modal-rank" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-fim">
+        <div class="modal-fim-box">
+            <span id="fim-badge" class="inicial-badge">RESULTADO</span>
+            <h2 id="titulo-fim">Objetivo Concluído</h2>
+            <p id="fim-texto" class="inicial-desc"></p>
+            <div class="fim-acoes">
+                <button id="fim-continuar" class="btn-secundario" type="button">Continuar jogando</button>
+                <button id="fim-reiniciar" class="btn-reiniciar" type="button">Reiniciar jogo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tutorial-overlay" class="tutorial-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-titulo">
+        <div id="tutorial-balao" class="tutorial-balao">
+            <div class="tutorial-topo">
+                <span id="tutorial-passo" class="tutorial-passo">Passo 1 de 6</span>
+                <button id="tutorial-pular" class="tutorial-pular" type="button">Pular</button>
+            </div>
+            <h2 id="tutorial-titulo" class="tutorial-titulo">Boas-vindas!</h2>
+            <p id="tutorial-texto" class="tutorial-texto"></p>
+            <div class="tutorial-acoes">
+                <button id="tutorial-voltar" class="tutorial-btn secundario" type="button">Voltar</button>
+                <button id="tutorial-proximo" class="tutorial-btn primario" type="button">Próximo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
